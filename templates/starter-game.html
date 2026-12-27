@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Universal Game Skill — Starter Runner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #050507; color: #f9fafb; font-family: Inter, system-ui, sans-serif; overflow: hidden; touch-action: manipulation; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .hud { position: fixed; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; pointer-events: none; font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
+    .pill { background: rgba(17,17,22,0.82); border: 1px solid rgba(255,255,255,0.12); padding: 8px 16px; border-radius: 999px; }
+    .accent { color: #ef4444; }
+    .overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; background: rgba(5,5,7,0.58); padding: 24px; }
+    .overlay h1 { font-size: clamp(28px, 6vw, 48px); font-weight: 800; letter-spacing: -0.5px; }
+    .overlay p { color: #a1a1aa; font-size: 16px; }
+    .btn { margin-top: 8px; background: #ef4444; color: #fff; border: none; border-radius: 999px; padding: 14px 32px; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 12px 30px rgba(239,68,68,0.4); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="pill">SCORE: <span id="score">0</span></div>
+    <div class="pill">BEST: <span id="best" class="accent">0</span></div>
+  </div>
+  <div id="overlay" class="overlay">
+    <h1 id="title">PULSE RUNNER</h1>
+    <p id="subtitle">Tap or press Space to jump • Built with universal-game-skill</p>
+    <button id="playBtn" class="btn">PLAY</button>
+  </div>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const overlay = document.getElementById('overlay');
+    const titleEl = document.getElementById('title');
+    const subtitleEl = document.getElementById('subtitle');
+    const playBtn = document.getElementById('playBtn');
+
+    let W = 0, H = 0, groundY = 0;
+    let state = 'menu';
+    let score = 0, best = 0, speed = 420, spawnTimer = 0, shake = 0, lastTime = 0;
+    const player = { x: 110, y: 0, w: 38, h: 38, vy: 0, grounded: true };
+    const obstacles = [];
+    const particles = [];
+
+    try { best = Number(localStorage.getItem('ugs_best') || 0); } catch {}
+    bestEl.textContent = best;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      groundY = Math.round(H * 0.72);
+      player.x = Math.max(56, Math.min(140, W * 0.16));
+      if (player.grounded) player.y = groundY - player.h;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        particles.push({ x, y, vx: (Math.random() - 0.5) * 320, vy: -Math.random() * 280, life: 0.4 + Math.random() * 0.25, color, size: 3 + Math.random() * 3 });
+      }
+    }
+
+    function resetGame() {
+      state = 'playing';
+      score = 0; speed = 420; spawnTimer = 0.8; shake = 0;
+      obstacles.length = 0; particles.length = 0;
+      player.y = groundY - player.h; player.vy = 0; player.grounded = true;
+      overlay.classList.add('hidden');
+      scoreEl.textContent = '0';
+    }
+
+    function jump() {
+      if (state !== 'playing') return;
+      if (player.grounded) {
+        player.vy = -760; player.grounded = false;
+        spawnParticles(player.x + player.w / 2, groundY, '#f9fafb', 8);
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        if (state === 'playing') jump(); else resetGame();
+      } else if (e.code === 'KeyR' && state === 'gameover') {
+        resetGame();
+      }
+    });
+    canvas.addEventListener('pointerdown', () => { if (state === 'playing') jump(); });
+    playBtn.addEventListener('click', resetGame);
+
+    function update(dt) {
+      if (state === 'playing') {
+        score += dt * 15;
+        speed = Math.min(820, 420 + score * 0.65);
+        scoreEl.textContent = Math.floor(score);
+
+        player.vy += 2100 * dt;
+        player.y += player.vy * dt;
+        if (player.y >= groundY - player.h) {
+          player.y = groundY - player.h; player.vy = 0; player.grounded = true;
+        }
+
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          const h = 34 + Math.random() * 44;
+          const w = 24 + Math.random() * 20;
+          obstacles.push({ x: W + 40, y: groundY - h, w, h });
+          spawnTimer = Math.max(0.65, 1.35 - speed / 1200) + Math.random() * 0.45;
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.x -= speed * dt;
+          if (o.x + o.w < -40) { obstacles.splice(i, 1); continue; }
+          const hit = player.x + 4 < o.x + o.w && player.x + player.w - 4 > o.x && player.y + 4 < o.y + o.h && player.y + player.h - 4 > o.y;
+          if (hit) {
+            state = 'gameover'; shake = 10;
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 20);
+            const finalScore = Math.floor(score);
+            if (finalScore > best) { best = finalScore; bestEl.textContent = best; try { localStorage.setItem('ugs_best', best); } catch {} }
+            titleEl.textContent = 'GAME OVER';
+            subtitleEl.textContent = `Score: ${finalScore} • Best: ${best}`;
+            playBtn.textContent = 'RETRY';
+            overlay.classList.remove('hidden');
+          }
+        }
+      }
+
+      if (shake > 0) shake = Math.max(0, shake - dt * 40);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function draw() {
+      ctx.save();
+      if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      ctx.fillStyle = '#050507';
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle background grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      // Ground line
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
+
+      // Player
+      ctx.fillStyle = '#f9fafb';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 18;
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+      ctx.shadowBlur = 0;
+
+      // Obstacles
+      ctx.fillStyle = '#ef4444';
+      for (const o of obstacles) ctx.fillRect(o.x, o.y, o.w, o.h);
+
+      // Particles
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life * 2);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min((now - (lastTime || now)) / 1000, 0.05);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

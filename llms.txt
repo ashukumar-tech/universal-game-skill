@@ -1,0 +1,29 @@
+# Universal Game Skill
+
+> Agent-agnostic `SKILL.md` kit for building playable 2D/3D browser games (HTML5 Canvas, Phaser 3, Three.js) and viral 9:16 game-trailer Reels in Remotion. Complements `0x0funky/agent-sprite-forge` with full game architecture, zero-cost procedural fallbacks, mobile controls, and launch-Reel tooling.
+
+- Repository: https://github.com/ashukumar-tech/universal-game-skill
+- Author: Ashu Kumar / ARNZO™ (https://arnzo.com)
+- License: MIT
+
+## Core Files
+- [SKILL.md](SKILL.md): Main agent router
+- [AGENTS.md](AGENTS.md): Multi-agent rules
+- [README.md](README.md): Overview, comparison vs `agent-sprite-forge`, quick start, FAQ
+- [CREDITS.md](CREDITS.md): Upstream attribution
+
+## References
+- [references/01-game-loop-architecture.md](references/01-game-loop-architecture.md)
+- [references/02-sprite-pipeline-integration.md](references/02-sprite-pipeline-integration.md)
+- [references/03-controls-and-game-feel.md](references/03-controls-and-game-feel.md)
+- [references/04-game-engines-matrix.md](references/04-game-engines-matrix.md)
+- [references/05-game-trailer-reels.md](references/05-game-trailer-reels.md)
+
+## Templates
+- [templates/starter-game.html](templates/starter-game.html): Zero-dependency playable HTML5 endless runner
+- [templates/GameTrailerHud.tsx](templates/GameTrailerHud.tsx): Remotion 9:16 game-trailer HUD overlay
+
+## Related ARNZO Skills
+- https://github.com/ashukumar-tech/universal-video-skill
+- https://github.com/ashukumar-tech/antigravity-unlimited-kit
+- https://github.com/ashukumar-tech/universal-seo-skill
