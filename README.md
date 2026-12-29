@@ -120,6 +120,7 @@ Yes — MIT Licensed. See [LICENSE](LICENSE).
   Built by <strong><a href="https://github.com/ashukumar-tech">Ashu Kumar</a></strong> • <a href="https://arnzo.com">ARNZO™</a><br />
   Part of the ARNZO Open-Source Agent Skills Suite:
   <a href="https://github.com/ashukumar-tech/universal-video-skill">universal-video-skill</a> •
+  <a href="https://github.com/ashukumar-tech/universal-horror-reel-skill">universal-horror-reel-skill</a> •
   <a href="https://github.com/ashukumar-tech/antigravity-unlimited-kit">antigravity-unlimited-kit</a> •
   <a href="https://github.com/ashukumar-tech/universal-seo-skill">universal-seo-skill</a>
 </p>
