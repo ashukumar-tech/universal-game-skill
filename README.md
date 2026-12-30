@@ -123,4 +123,5 @@ Yes — MIT Licensed. See [LICENSE](LICENSE).
   <a href="https://github.com/ashukumar-tech/universal-horror-reel-skill">universal-horror-reel-skill</a> •
   <a href="https://github.com/ashukumar-tech/antigravity-unlimited-kit">antigravity-unlimited-kit</a> •
   <a href="https://github.com/ashukumar-tech/universal-seo-skill">universal-seo-skill</a>
+  • <a href="https://github.com/ashukumar-tech/premium-site-audit-skill">premium-site-audit-skill</a>
 </p>
